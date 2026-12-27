@@ -1,0 +1,269 @@
+{
+ "cur": "GH₵",
+ "phone": "233596216750",
+ "email": "abaiduatrading@gmail.com",
+ "products": [
+  {
+   "id": "cups",
+   "n": "Dried flower glass cup",
+   "e": "🥛",
+   "r": 40,
+   "t": [
+    [
+     30,
+     30
+    ]
+   ],
+   "img": "products/cups.jpg",
+   "moq": 30,
+   "hide": false,
+   "cols": [],
+   "cat": "Cups & Tumblers",
+   "stock": null,
+   "desc": ""
+  },
+  {
+   "id": "bott",
+   "n": "Hello Master Water bottle",
+   "e": "🍶",
+   "r": 15,
+   "t": [
+    [
+     30,
+     10
+    ]
+   ],
+   "img": "products/bott.jpg",
+   "moq": 30,
+   "hide": false,
+   "cols": [],
+   "cat": "Bottles",
+   "stock": null,
+   "desc": ""
+  },
+  {
+   "id": "pers",
+   "n": "Personalized glass bottles",
+   "e": "🏷️",
+   "r": 35,
+   "t": [
+    [
+     20,
+     30
+    ]
+   ],
+   "img": "products/pers.jpg",
+   "moq": 20,
+   "hide": false,
+   "cols": [],
+   "cat": "Bottles",
+   "stock": null,
+   "desc": "450ml"
+  },
+  {
+   "id": "colr",
+   "n": "6oup bottles",
+   "e": "🧴",
+   "r": 15,
+   "t": [
+    [
+     30,
+     10
+    ]
+   ],
+   "img": "products/colr.jpg",
+   "moq": 30,
+   "hide": false,
+   "cols": [],
+   "cat": "Bottles",
+   "stock": null,
+   "desc": "450ml"
+  },
+  {
+   "id": "towl",
+   "n": "Bear towels",
+   "e": "🧸",
+   "r": 9,
+   "t": [
+    [
+     20,
+     8
+    ]
+   ],
+   "img": "products/towl.jpg",
+   "moq": 20,
+   "hide": false,
+   "cols": [],
+   "cat": "Towels",
+   "stock": null,
+   "desc": "Coral velvet material, each towel in an OPP bag"
+  },
+  {
+   "id": "keys",
+   "n": "Wooden keyholders",
+   "e": "🔑",
+   "r": 9,
+   "t": [
+    [
+     50,
+     7
+    ]
+   ],
+   "img": "products/keys.jpg",
+   "moq": 50,
+   "hide": false,
+   "cols": [],
+   "cat": "Keyholders",
+   "stock": null,
+   "desc": "Wooden material"
+  },
+  {
+   "id": "bows",
+   "n": "Ribbon bows",
+   "e": "🎀",
+   "r": 3,
+   "t": [
+    [
+     50,
+     2
+    ]
+   ],
+   "img": "products/bows.jpg",
+   "moq": 50,
+   "hide": false,
+   "cols": [],
+   "cat": "Gifts & Packaging",
+   "stock": null,
+   "desc": "Satin or gross grain"
+  },
+  {
+   "id": "tumb",
+   "n": "Cylinder tissues",
+   "e": "🥤",
+   "r": 15,
+   "t": [
+    [
+     20,
+     12
+    ]
+   ],
+   "img": "products/tumb.jpg",
+   "moq": 20,
+   "hide": false,
+   "cols": [],
+   "cat": "Tissues",
+   "stock": null,
+   "desc": ""
+  },
+  {
+   "id": "bowl",
+   "n": "Ceramic bowls",
+   "e": "🥣",
+   "r": 15,
+   "t": [
+    [
+     20,
+     12
+    ]
+   ],
+   "img": "products/bowl.jpg",
+   "moq": 20,
+   "hide": false,
+   "cols": [],
+   "cat": "Home & Kitchen",
+   "stock": null,
+   "desc": ""
+  },
+  {
+   "id": "clip",
+   "n": "Hair clippers",
+   "e": "💈",
+   "r": 45,
+   "t": [
+    [
+     10,
+     35
+    ]
+   ],
+   "img": "products/clip.jpg",
+   "moq": 10,
+   "hide": false,
+   "cols": [],
+   "cat": "Grooming",
+   "stock": null,
+   "desc": ""
+  },
+  {
+   "id": "bags",
+   "n": "Gift bags",
+   "e": "🛍️",
+   "r": 6,
+   "t": [
+    [
+     50,
+     4.5
+    ],
+    [
+     200,
+     3.8
+    ],
+    [
+     500,
+     3
+    ]
+   ],
+   "img": "",
+   "moq": 50,
+   "hide": true,
+   "cols": [],
+   "cat": "Gifts & Packaging",
+   "stock": null,
+   "desc": ""
+  },
+  {
+   "id": "p1796897322335",
+   "n": "2-in- Set Towel",
+   "e": "🎁",
+   "img": "products/p1796897322335.jpg",
+   "r": 35,
+   "moq": 10,
+   "t": [
+    [
+     10,
+     30
+    ]
+   ],
+   "cols": [],
+   "cat": "Towels",
+   "stock": null,
+   "hide": false,
+   "desc": "Coral Fleece material, 70*140cm + 70*35cm"
+  },
+  {
+   "id": "p1796897428970",
+   "n": "Gorgous Cup",
+   "e": "🎁",
+   "img": "products/p1796897428970.jpg",
+   "r": 15,
+   "moq": 30,
+   "t": [
+    [
+     30,
+     12
+    ]
+   ],
+   "cols": [],
+   "cat": "Glass Cup",
+   "stock": null,
+   "hide": false,
+   "desc": "400ml"
+  }
+ ],
+ "payUrl": "https://paystack.shop/pay/iur5pk77em",
+ "momo": {
+  "n": "",
+  "a": ""
+ },
+ "pickup": "Kojokrom Fitting Junction, Sekondi Takoradi",
+ "delivNote": "We will contact you with delivery fee"
+}

@@ -1,0 +1,5 @@
+node_modules
+dist
+
+# shop backups contain customer details
+shop-backup-*.json
