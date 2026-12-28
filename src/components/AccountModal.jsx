@@ -209,6 +209,8 @@ export default function AccountModal() {
   const [again, setAgain] = useState('')
   // Only offer a new confirmation email when someone actually needs one.
   const [needConfirm, setNeedConfirm] = useState(authLink.failed)
+  // Never keep a typed password after closing, signing in or out, or switching screens.
+  useEffect(() => { setF((v) => ({ ...v, w: '' })); setAgain('') }, [acct.open, mode, user?.id])
   if (!acct.open) return null
 
   const L = LAB[mode] || LAB.signin
@@ -288,6 +290,7 @@ export default function AccountModal() {
               placeholder={mode === 'reset' ? 'New password (at least 8 characters)' : mode === 'signup' ? 'Password (at least 8 characters)' : 'Password'}
               autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} />}
             {mode === 'reset' && <PasswordInput value={again} onChange={(e) => setAgain(e.target.value)} placeholder="Type the new password again" autoComplete="new-password" />}
+            {(f.w || again) && <button className="lnk" type="button" onClick={() => { setF({ ...f, w: '' }); setAgain('') }}>Clear password</button>}
             <button className="btn wide" type="button" disabled={busy} onClick={go}>{L[2]}</button>
             <div className="acctlinks">
               {L[3] && <button className="lnk" type="button" onClick={() => setMode(mode === 'signin' ? 'signup' : 'signin')}>{L[3]}</button>}
