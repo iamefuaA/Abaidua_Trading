@@ -28,7 +28,7 @@ export const money = (n) => CUR + Number(n || 0).toFixed(2)
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function tier(p, q) {
-  let x = p.t[0]
+  let x = p.t[0] || [1, p.r] // retail-only items have no wholesale levels
   p.t.forEach((t) => { if (q >= t[0]) x = t })
   return x
 }
