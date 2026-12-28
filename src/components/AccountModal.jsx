@@ -121,7 +121,10 @@ function MyOrders({ user, settings, onMsg }) {
   useEffect(() => { load() }, [load])
   if (state.loading) return <div>Loading your orders…</div>
   if (state.error) return <div>{state.error}</div>
-  return state.data.map((o) => {
+  // Unpaid checkouts are not orders yet, so leave them out.
+  const real = state.data.filter((o) => o.payment_status !== 'pending' || state.pays.some((p) => p.order_id === o.id && p.status === 'success'))
+  if (!real.length) return <div>No orders yet. Paid orders will appear here.</div>
+  return real.map((o) => {
     const evs = state.evs.filter((x) => x.order_id === o.id)
     return isPlan(o)
       ? <PlanCard key={o.id} o={o} ps={state.pays.filter((p) => p.order_id === o.id)} evs={evs} settings={settings} onMsg={onMsg} />
