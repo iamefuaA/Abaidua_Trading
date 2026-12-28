@@ -35,7 +35,7 @@ export default function Overview({ openOrders, editProduct }) {
   const load = useCallback(async () => {
     setBusy(true); setErr('')
     const recent = async () => {
-      const r = await cloud.from('orders').select('*').order('created_at', { ascending: false }).limit(5)
+      const r = await cloud.from('orders').select('*').neq('payment_status', 'pending').order('created_at', { ascending: false }).limit(5)
       if (r.error) throw r.error
       return r.data
     }

@@ -57,7 +57,7 @@ export default function Plans() {
     const o = await cloud.from('orders').select('*').not('payment_deadline', 'is', null).order('created_at', { ascending: false }).limit(300)
     if (o.error) { setErr('Could not load plans: ' + o.error.message + '. Have you run the Save-to-buy SQL in Supabase?'); return }
     const p = await cloud.from('payments').select('*').order('created_at', { ascending: true }).limit(3000)
-    setErr(''); setRows((o.data || []).filter((x) => x.payment_deadline)); setPays(p.error ? [] : p.data || [])
+    setErr(''); setRows((o.data || []).filter((x) => x.payment_deadline && (x.payment_status !== 'pending' || (p.data || []).some((y) => y.order_id === x.id && y.status === 'success')))); setPays(p.error ? [] : p.data || [])
     return p.error ? [] : p.data || []
   }, [])
   useEffect(() => { load() }, [load])
