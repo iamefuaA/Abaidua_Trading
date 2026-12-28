@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { cloud } from './lib/supabase'
+import { cloud, authLink } from './lib/supabase'
 import { fetchStorefront, verifyPayment } from './lib/services'
 import { CUR, initialProducts, initialSettings, tier } from './lib/shop'
 
@@ -172,6 +172,8 @@ export function ShopProvider({ children }) {
   /* ---------- auth events ---------- */
   useEffect(() => {
     refreshUser()
+    if (authLink.recovery && !authLink.failed) setAcct({ open: true, mode: 'reset', msg: '', ok: false })
+    if (authLink.failed) setAcct({ open: true, mode: 'signin', msg: 'That email link has expired or was already used. Enter your email, then tap "Resend confirmation email" or "Forgot password?".', ok: false })
     const { data } = cloud.auth.onAuthStateChange((ev) => {
       setTimeout(async () => {
         if (ev === 'PASSWORD_RECOVERY') { setAcct({ open: true, mode: 'reset', msg: '', ok: false }); return }
