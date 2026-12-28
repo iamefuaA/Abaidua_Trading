@@ -47,6 +47,7 @@ export default function ShopSection() {
   const list = useMemo(() => {
     const s = q.trim().toLowerCase()
     return V.filter((p) => (curCat === 'All' || catName(p) === curCat) && (!s || (p.n + ' ' + catName(p) + ' ' + (p.cols || []).join(' ')).toLowerCase().includes(s)))
+      .sort((a, b) => (stockLeft(a) <= 0) - (stockLeft(b) <= 0)) // sold-out items go last
   }, [V, curCat, q])
   useEffect(() => { setShown(PAGE) }, [mode, curCat, q])
 
