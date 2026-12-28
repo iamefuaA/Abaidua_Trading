@@ -16,7 +16,8 @@ const LAB = {
 function friendly(e) {
   const m = (e && e.message) || 'Something went wrong.'
   if (/invalid login/i.test(m)) return 'Wrong email or password.'
-  if (/not confirmed/i.test(m)) return 'Please confirm your email first. Check your inbox.'
+  if (/not confirmed/i.test(m)) return 'Please confirm your email first. Check your inbox, or resend the confirmation email below.'
+  if (/security purposes|after \d+ seconds/i.test(m)) return 'Please wait a minute before asking for another email.'
   if (/rate limit|not authorized|sending/i.test(m)) return 'We could not send the email right now. Please try again later, or order as a guest.'
   if (/already registered/i.test(m)) return 'An account with this email already exists. Please sign in.'
   return m
@@ -124,11 +125,22 @@ export default function AccountModal() {
   const msg = (t, ok) => setAcct((a) => ({ ...a, msg: t || '', ok: !!ok }))
   const setMode = (m) => setAcct((a) => ({ ...a, mode: m, msg: '', ok: false }))
   useEffect(() => { if (acct.open && mode === 'orders' && !user) setMode('signin') }, [acct.open, mode, user]) // eslint-disable-line react-hooks/exhaustive-deps
+  const [again, setAgain] = useState('')
   if (!acct.open) return null
 
   const L = LAB[mode] || LAB.signin
   const showOrders = mode === 'orders' && user
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
+
+  const resend = async () => {
+    const em = f.e.trim()
+    if (!EMAIL_RE.test(em)) { msg('Enter your email address above first.'); return }
+    setBusy(true)
+    const r = await cloud.auth.resend({ type: 'signup', email: em, options: { emailRedirectTo: location.origin + location.pathname } })
+    setBusy(false)
+    if (r.error) msg(friendly(r.error))
+    else msg('If that account still needs confirming, a new email is on its way.', true)
+  }
 
   const go = async () => {
     const em = f.e.trim(), pw = f.w
@@ -155,6 +167,7 @@ export default function AccountModal() {
         setAcct((a) => ({ ...a, mode: 'signin', msg: 'If that email has an account, a reset link is on its way.', ok: true }))
       } else if (mode === 'reset') {
         if (pw.length < 8) { msg('Password must be at least 8 characters.'); return }
+        if (pw !== again) { msg('The two passwords do not match.'); return }
         setBusy(true)
         const u = await cloud.auth.updateUser({ password: pw }); if (u.error) throw u.error
         await refreshUser(); setAcct((a) => ({ ...a, mode: 'orders', msg: 'Password updated.', ok: true }))
@@ -186,10 +199,12 @@ export default function AccountModal() {
             {mode !== 'forgot' && <PasswordInput key={mode} value={f.w} onChange={set('w')}
               placeholder={mode === 'reset' ? 'New password (at least 8 characters)' : mode === 'signup' ? 'Password (at least 8 characters)' : 'Password'}
               autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} />}
+            {mode === 'reset' && <PasswordInput value={again} onChange={(e) => setAgain(e.target.value)} placeholder="Type the new password again" autoComplete="new-password" />}
             <button className="btn wide" type="button" disabled={busy} onClick={go}>{L[2]}</button>
             <div className="acctlinks">
               {L[3] && <button className="lnk" type="button" onClick={() => setMode(mode === 'signin' ? 'signup' : 'signin')}>{L[3]}</button>}
               {L[4] && <button className="lnk" type="button" onClick={() => setMode('forgot')}>{L[4]}</button>}
+              {mode === 'signin' && <button className="lnk" type="button" disabled={busy} onClick={resend}>Resend confirmation email</button>}
             </div>
           </div>
         )}
