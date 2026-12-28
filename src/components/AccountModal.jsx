@@ -118,7 +118,7 @@ function MyOrders({ user, settings, onMsg }) {
 }
 
 export default function AccountModal() {
-  const { acct, setAcct, closeAcct, user, refreshUser, afterSignIn, settings } = useShop()
+  const { acct, setAcct, closeAcct, user, refreshUser, afterSignIn, settings, cart, goSection } = useShop()
   const [f, setF] = useState({ n: '', p: '', e: '', w: '' })
   const [busy, setBusy] = useState(false)
   const mode = acct.mode
@@ -170,7 +170,13 @@ export default function AccountModal() {
         if (pw !== again) { msg('The two passwords do not match.'); return }
         setBusy(true)
         const u = await cloud.auth.updateUser({ password: pw }); if (u.error) throw u.error
-        await refreshUser(); setAcct((a) => ({ ...a, mode: 'orders', msg: 'Password updated.', ok: true }))
+        await refreshUser()
+        if (cart.length) {
+          // Items are waiting: go straight back to the cart to finish the order.
+          setAcct((a) => ({ ...a, open: false, mode: 'orders', msg: '' }))
+          setTimeout(() => goSection('#cart'), 50)
+          alert('Password updated. Your cart is ready so you can finish your order.')
+        } else setAcct((a) => ({ ...a, mode: 'orders', msg: 'Password updated.', ok: true }))
       }
     } catch (e) { msg(friendly(e)) } finally { setBusy(false) }
   }
