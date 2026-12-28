@@ -24,6 +24,7 @@ export default function CartSection() {
 
   const lines = cart.map((c) => ({ c, p: P_(c.id), u: unit(c) })).filter((x) => x.p)
   const total = lines.reduce((a, x) => a + x.u * x.c.q, 0)
+  const gone = cart.some((c) => P_(c.id) && (c.m === 'w' ? !P_(c.id).t.length : !(P_(c.id).r > 0)))
   const short = cart.some((c) => c.m === 'w' && P_(c.id) && lineTotalQty(c) < P_(c.id).moq)
   const blocked = !cart.length || short
 
@@ -35,6 +36,7 @@ export default function CartSection() {
     if (!cart.length) { alert('Your cart is empty.'); return }
     if (!nm.trim() || !phone.trim() || !email.trim()) { alert('Please enter your name, phone number and email address.'); return }
     if (!EMAIL_RE.test(email.trim())) { alert('Please enter a valid email address.'); return }
+    if (gone) { alert('An item in your cart is no longer sold that way. Please remove it and add it again.'); return }
     if (short) { alert('Some wholesale items are below their minimum order quantity.'); return }
     if (!deliveryOk()) return
     const d = dlv.d

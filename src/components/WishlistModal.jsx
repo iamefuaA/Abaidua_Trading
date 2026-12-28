@@ -6,7 +6,7 @@ export default function WishlistModal() {
   if (!wlOpen) return null
   const close = () => setWlOpen(false)
   const list = wishlist.map((i) => P_(i)).filter((p) => p && !p.hide)
-  const view = (id) => { close(); if (mode !== 'r') setMode('r'); setView('shop'); setTimeout(() => openProduct(id), 60) }
+  const view = (id) => { close(); const m = P_(id) && !(P_(id).r > 0) ? 'w' : 'r'; if (mode !== m) setMode(m); setView('shop'); setTimeout(() => openProduct(id), 60) }
   return (
     <div id="wlp" className="overlay" onClick={(e) => { if (e.target === e.currentTarget) close() }}>
       <div className="box" role="dialog" aria-modal="true" aria-labelledby="wlt">
@@ -21,7 +21,7 @@ export default function WishlistModal() {
           {list.length ? list.map((p) => (
             <div className="wli" key={p.id}>
               {p.img ? <img className="th" alt="" src={p.img} /> : <div className="th">{p.e || '🎁'}</div>}
-              <div style={{ flex: 1, minWidth: 0 }}><b>{p.n}</b><div className="small">{money(p.r)}{stockLeft(p) <= 0 ? ' · Sold out' : ''}</div></div>
+              <div style={{ flex: 1, minWidth: 0 }}><b>{p.n}</b><div className="small">{p.r > 0 ? money(p.r) : 'Wholesale only'}{stockLeft(p) <= 0 ? ' · Sold out' : ''}</div></div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <button className="btn" type="button" onClick={() => view(p.id)}>View</button>
                 <button className="btn alt" type="button" onClick={() => toggleWishlist(p.id)}>Remove</button>

@@ -12,7 +12,7 @@ const newRow = (id) => ({ key: nextKey++, id: id || '', q: '', col: '' })
 export default function PlanSection() {
   const { products, ready, P_, settings, closed, user, requireSignIn, refreshUser } = useShop()
   // Only the items the admin put on Save-to-buy (all of them if that has never been set up).
-  const V = useMemo(() => (ready ? visible(products).filter((p) => p.save !== false) : []), [products, ready])
+  const V = useMemo(() => (ready ? visible(products).filter((p) => p.save !== false && p.r > 0) : []), [products, ready])
   const [rows, setRows] = useState(() => [newRow()])
   const [date, setDate] = useState('')
   const [dep, setDep] = useState('')

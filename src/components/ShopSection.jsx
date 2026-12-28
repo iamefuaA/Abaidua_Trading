@@ -41,7 +41,7 @@ export default function ShopSection() {
   const [cat, setCat] = useState('All')
   const [shown, setShown] = useState(PAGE)
 
-  const V = useMemo(() => visible(products), [products])
+  const V = useMemo(() => visible(products).filter((p) => (mode === 'w' ? p.t.length > 0 : p.r > 0)), [products, mode])
   const cats = useMemo(() => { const c = []; V.forEach((p) => { if (!c.includes(catName(p))) c.push(catName(p)) }); return c }, [V])
   const curCat = cat !== 'All' && !cats.includes(cat) ? 'All' : cat
   const list = useMemo(() => {

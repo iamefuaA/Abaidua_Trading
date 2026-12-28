@@ -63,7 +63,7 @@ function ProductCard({ p }) {
         <>
           <div>
             <div className="price">{money(t[1])} <span className="small">each</span></div>
-            <div className="small">{ok && <>Total: <b>{money(t[1] * q)}</b> for {q} pcs · <span className="save">save {Math.round((1 - t[1] / p.r) * 100)}% vs retail</span></>}</div>
+            <div className="small">{ok && <>Total: <b>{money(t[1] * q)}</b> for {q} pcs{p.r > 0 && <> · <span className="save">save {Math.round((1 - t[1] / p.r) * 100)}% vs retail</span></>}</>}</div>
           </div>
           <div className="warn">{ok ? '' : 'Minimum is ' + p.moq + ' pieces in total (all colours together).'}</div>
         </>
