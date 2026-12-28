@@ -15,7 +15,7 @@ function ProductRow({ p, onEdit, onVis }) {
       {p.img ? <img className="pth" alt="" src={p.img} /> : <div className="pth">{p.e || '🎁'}</div>}
       <div className="pinfo">
         <b>{p.n}</b>{p.hide && <span className="badge">Hidden</span>}{p.stock === 0 && <span className="badge">Out of stock</span>}
-        <div className="small">Retail {money(p.r)} · Wholesale from {money(low)} (MOQ {t[0] ? t[0][0] : '-'})</div>
+        <div className="small">{p.r > 0 ? 'Retail ' + money(p.r) : 'Wholesale only'}{t.length ? ' · Wholesale from ' + money(low) + ' (MOQ ' + t[0][0] + ')' : ' · Retail only'}</div>
         <div className="small">{p.stock == null ? 'Stock not tracked' : 'Stock: ' + p.stock}{p.cat ? ' · ' + p.cat : ''}</div>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -42,7 +42,7 @@ function collect(f) {
   p.cat = f.cat === '__new' ? f.catnew.trim() : f.cat
   if (f.cat === '__new' && !p.cat) err.cat = 'Type the new category name, or pick an existing one.'
   p.desc = f.d.trim()
-  const r = parseFloat(f.r); p.r = r; if (!(r > 0)) err.r = 'Enter the retail price (more than 0).'
+  const rt = String(f.r).trim(), r = rt ? parseFloat(rt) : 0; p.r = r; if (rt && !(r > 0)) err.r = 'Enter a price above 0, or leave it blank for wholesale only.'
   const tiers = []; let bad = false
   f.tiers.forEach((row) => {
     const a = row.q.trim(), b = row.p.trim()
@@ -52,7 +52,7 @@ function collect(f) {
     tiers.push([qn, pr])
   })
   if (bad) err.t = 'Each price level needs a whole-number quantity and a price above 0.'
-  else if (!tiers.length) err.t = 'Add at least one wholesale price level.'
+  else if (!tiers.length && !rt) err.t = 'Enter a retail price, a wholesale price, or both.'
   else {
     tiers.sort((a, b) => a[0] - b[0])
     for (let i = 1; i < tiers.length; i++) if (tiers[i][0] === tiers[i - 1][0]) { err.t = 'Two price levels have the same quantity.'; break }
@@ -144,8 +144,8 @@ function ProductForm({ old, cats, onDone, unsaved, newOnSave }) {
         </div>
         <label htmlFor="pf_e" style={{ marginTop: 10 }}>Icon (shown when there is no photo)</label><input type="text" id="pf_e" value={f.e} onChange={set('e')} style={{ maxWidth: 120 }} />
       </div>
-      <div className="pfq"><label htmlFor="pf_r">Retail price ({CUR}) <span className="req">*</span></label><div className="help">The price for one item.</div><input type="number" id="pf_r" min="0" step="0.01" inputMode="decimal" value={f.r} onChange={set('r')} /><Err k="r" /></div>
-      <div className="pfq"><div className="lab">Wholesale prices <span className="req">*</span></div><div className="help">The first row is the minimum order quantity (MOQ). Example: from 24 pieces at 12.00 each, from 48 pieces at 10.50 each.</div>
+      <div className="pfq"><label htmlFor="pf_r">Retail price ({CUR})</label><div className="help">The price for one item. Leave blank if wholesale only.</div><input type="number" id="pf_r" min="0" step="0.01" inputMode="decimal" value={f.r} onChange={set('r')} /><Err k="r" /></div>
+      <div className="pfq"><div className="lab">Wholesale prices</div><div className="help">Leave blank if retail only. The first row is the minimum order quantity (MOQ). Example: from 24 pieces at 12.00 each, from 48 pieces at 10.50 each.</div>
         <div>{f.tiers.map((t, i) => (
           <div className="tierrow" key={i}>
             <input type="number" min="1" step="1" inputMode="numeric" placeholder="From quantity" value={t.q} onChange={(e) => setTier(i, 'q', e.target.value)} />

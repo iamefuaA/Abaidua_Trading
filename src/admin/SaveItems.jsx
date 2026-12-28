@@ -39,7 +39,7 @@ function Row({ p, act }) {
       {p.img ? <img className="pth" alt="" src={p.img} /> : <div className="pth">{p.e || '🎁'}</div>}
       <div className="pinfo">
         <b>{p.n}</b>{p.hide && <span className="badge">Hidden from shop</span>}{p.stock === 0 && <span className="badge">Out of stock</span>}
-        <div className="small">{money(p.r)}{p.stock == null ? '' : ' · Stock: ' + p.stock}</div>
+        <div className="small">{p.r > 0 ? money(p.r) : 'Wholesale only (not offered in Save-to-buy)'}{p.stock == null ? '' : ' · Stock: ' + p.stock}</div>
         {p.hide && <div className="small">Customers cannot see it here until you show it again under Products.</div>}
       </div>
       <button className="btn alt" type="button" disabled={busy} onClick={() => run({ save_to_buy: false }, '"' + p.n + '" was removed from Save-to-buy. It is still in the shop.')}>Remove</button>
