@@ -25,15 +25,27 @@ function friendly(e) {
 const isPlan = (o) => !!o.payment_deadline
 
 function OrderCard({ o, evs }) {
+  const { products } = useShop()
+  const find = (i) => (products || []).find((p) => String(p.id) === String(i.product_id ?? i.id) || p.n === i.name)
   return (
-    <div className="ord">
-      <b>{o.order_number ? 'AT-' + o.order_number + ' · ' : ''}{money(o.total)}</b> · {new Date(o.created_at).toLocaleDateString()}<br />
-      <span className="small">{statusLabel(o)} · {PAY_LABEL[o.payment_status] || o.payment_status || ''}</span>
-      <OrderTracking o={o} evs={evs} />
-      <ul style={{ margin: '6px 0 0 18px', padding: 0 }}>
-        {(o.items || []).map((i, k) => <li key={k}>{i.name || 'Item'} × {Number(i.quantity || 0)}{i.colour ? ' · ' + i.colour : ''}</li>)}
-      </ul>
-    </div>
+    <article className="acard">
+      <div className="arow">
+        <div><b>{o.order_number ? 'Order AT-' + o.order_number : 'Order'}</b><div className="small">{new Date(o.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</div></div>
+        <span className="abadge">{statusLabel(o)}</span>
+      </div>
+      {(o.items || []).map((i, k) => {
+        const p = find(i)
+        return (
+          <div className="aitem" key={k}>
+            {p && p.img ? <img src={p.img} alt="" /> : <span className="aph">{(p && p.e) || '🎁'}</span>}
+            <div><div>{i.name || (p && p.n) || 'Item'}</div><div className="small">Qty {Number(i.quantity || 0)}{i.colour ? ' · ' + i.colour : ''}</div></div>
+            <b>{i.line_total != null ? money(i.line_total) : ''}</b>
+          </div>
+        )
+      })}
+      <div className="arow atotal"><span className="small">{PAY_LABEL[o.payment_status] || o.payment_status || ''}</span><b>Total {money(o.total)}</b></div>
+      <details><summary className="small">Track order</summary><OrderTracking o={o} evs={evs} /></details>
+    </article>
   )
 }
 
@@ -117,6 +129,75 @@ function MyOrders({ user, settings, onMsg }) {
   })
 }
 
+const CSS = `
+.apage{position:fixed;inset:0;z-index:1000;overflow-y:auto;background:var(--bg);padding:env(safe-area-inset-top,0px) 16px 40px}
+.awrap{max-width:640px;margin:0 auto}
+.arow{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.atabs{display:flex;gap:8px;margin:16px 0}
+.atabs button{flex:1;padding:11px;border-radius:30px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-weight:600}
+.atabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
+.acard,.apage .plancard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.abadge{background:var(--soft);border-radius:20px;padding:4px 12px;font-size:13px;font-weight:600}
+.aitem{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;margin-top:12px}
+.aitem img,.aph{width:56px;height:56px;border-radius:10px;object-fit:cover;background:var(--soft);display:grid;place-items:center;font-size:24px}
+.atotal{border-top:1px solid var(--line);margin:12px 0 8px;padding-top:10px}
+.apage input{width:100%;margin:4px 0 12px}
+`
+
+function AccountPage({ user, settings, onMsg, note, ok, onClose, onSignOut, refreshUser }) {
+  const m = user.user_metadata || {}
+  const [tab, setTab] = useState('orders')
+  const [name, setName] = useState(m.full_name || '')
+  const [phone, setPhone] = useState(m.phone || '')
+  const [pw, setPw] = useState('')
+  const [pw2, setPw2] = useState('')
+  const [busy, setBusy] = useState(false)
+  const save = async (change, done) => {
+    setBusy(true)
+    const r = await cloud.auth.updateUser(change)
+    setBusy(false)
+    if (r.error) { onMsg(friendly(r.error)); return }
+    await refreshUser(); setPw(''); setPw2(''); onMsg(done, true)
+  }
+  const changePw = () => {
+    if (pw.length < 8) { onMsg('Password must be at least 8 characters.'); return }
+    if (pw !== pw2) { onMsg('The two passwords do not match.'); return }
+    save({ password: pw }, 'Password updated.')
+  }
+  const status = <p role="status" style={{ color: ok ? 'var(--ok)' : '#c2410c' }}>{note}</p>
+  return (
+    <div id="acct" className="apage" role="dialog" aria-modal="true" aria-label="My account">
+      <style>{CSS}</style>
+      <div className="awrap">
+        <div className="arow" style={{ paddingTop: 14 }}><button className="lnk" type="button" onClick={onClose}>← Back to shop</button><button className="lnk" type="button" onClick={onSignOut}>Sign out</button></div>
+        <h1 style={{ margin: '12px 0 0' }}>Hi {(m.full_name || '').split(' ')[0] || 'there'}</h1>
+        <div className="small">{user.email}</div>
+        <div className="atabs">
+          <button type="button" aria-pressed={tab === 'orders'} onClick={() => { setTab('orders'); onMsg('') }}>My orders</button>
+          <button type="button" aria-pressed={tab === 'profile'} onClick={() => { setTab('profile'); onMsg('') }}>Profile</button>
+        </div>
+        {status}
+        {tab === 'orders' ? <MyOrders user={user} settings={settings} onMsg={onMsg} /> : (
+          <>
+            <div className="acard">
+              <b>My details</b>
+              <label className="small">Name<input value={name} autoComplete="name" onChange={(e) => setName(e.target.value)} /></label>
+              <label className="small">Phone<input type="tel" value={phone} autoComplete="tel" onChange={(e) => setPhone(e.target.value)} /></label>
+              <button className="btn wide" type="button" disabled={busy} onClick={() => save({ data: { full_name: name.trim(), phone: phone.trim() } }, 'Details saved.')}>Save details</button>
+            </div>
+            <div className="acard">
+              <b>Change password</b>
+              <PasswordInput value={pw} onChange={(e) => setPw(e.target.value)} placeholder="New password" autoComplete="new-password" />
+              <PasswordInput value={pw2} onChange={(e) => setPw2(e.target.value)} placeholder="Type it again" autoComplete="new-password" />
+              <button className="btn wide" type="button" disabled={busy} onClick={changePw}>Update password</button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
+
 export default function AccountModal() {
   const { acct, setAcct, closeAcct, user, refreshUser, afterSignIn, settings, cart, goSection } = useShop()
   const [f, setF] = useState({ n: '', p: '', e: '', w: '' })
@@ -181,23 +262,18 @@ export default function AccountModal() {
     } catch (e) { msg(friendly(e)) } finally { setBusy(false) }
   }
   const signOut = async () => { await cloud.auth.signOut(); await refreshUser(); setMode('signin') }
-  const onKey = (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && !showOrders) { e.preventDefault(); go() } }
+  const onKey = (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); go() } }
+
+  if (showOrders) return <AccountPage user={user} settings={settings} onMsg={msg} note={acct.msg} ok={acct.ok} onClose={closeAcct} onSignOut={signOut} refreshUser={refreshUser} />
 
   return (
     <div id="acct" className="overlay" onClick={(e) => { if (e.target === e.currentTarget) closeAcct() }} onKeyDown={onKey}>
       <div className="box" role="dialog" aria-modal="true" aria-labelledby="cx_t">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h2 id="cx_t" style={{ margin: 0 }}>{showOrders ? 'My account' : L[0]}</h2>
+          <h2 id="cx_t" style={{ margin: 0 }}>{L[0]}</h2>
           <button className="lnk" type="button" onClick={closeAcct}>Close</button>
         </div>
-        {!showOrders && <p className="small">{L[1]}</p>}
-        {showOrders ? (
-          <div>
-            <p className="small">Signed in as {user.email}</p>
-            <div><MyOrders user={user} settings={settings} onMsg={msg} /></div>
-            <button className="btn alt" type="button" onClick={signOut}>Sign out</button>
-          </div>
-        ) : (
+        <p className="small">{L[1]}</p>
           <div>
             {mode === 'signup' && <input placeholder="Your name" autoComplete="name" value={f.n} onChange={set('n')} />}
             {mode === 'signup' && <input type="tel" placeholder="Phone number" autoComplete="tel" value={f.p} onChange={set('p')} />}
@@ -213,7 +289,6 @@ export default function AccountModal() {
               {mode === 'signin' && <button className="lnk" type="button" disabled={busy} onClick={resend}>Resend confirmation email</button>}
             </div>
           </div>
-        )}
         <p className="warn" role="status" style={{ color: acct.ok ? 'var(--ok)' : '#c2410c' }}>{acct.msg}</p>
       </div>
     </div>
