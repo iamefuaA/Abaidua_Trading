@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useShop } from '../ShopContext'
-import { cloud } from '../lib/supabase'
+import { cloud, authLink } from '../lib/supabase'
 import { EMAIL_RE, PAY_LABEL, money } from '../lib/shop'
 import { startPaystack, verifyPayment } from '../lib/services'
 import { allocate, fmtDate, paidOf, planState, rules, statusLabel } from '../lib/plankit'
@@ -207,6 +207,8 @@ export default function AccountModal() {
   const setMode = (m) => setAcct((a) => ({ ...a, mode: m, msg: '', ok: false }))
   useEffect(() => { if (acct.open && mode === 'orders' && !user) setMode('signin') }, [acct.open, mode, user]) // eslint-disable-line react-hooks/exhaustive-deps
   const [again, setAgain] = useState('')
+  // Only offer a new confirmation email when someone actually needs one.
+  const [needConfirm, setNeedConfirm] = useState(authLink.failed)
   if (!acct.open) return null
 
   const L = LAB[mode] || LAB.signin
@@ -231,6 +233,7 @@ export default function AccountModal() {
         if (!em || !pw) { msg('Enter your email and password.'); return }
         setBusy(true)
         const r = await cloud.auth.signInWithPassword({ email: em, password: pw }); if (r.error) throw r.error
+        setNeedConfirm(false)
         await refreshUser(); afterSignIn()
       } else if (mode === 'signup') {
         const nm = f.n.trim(), ph = f.p.trim()
@@ -240,7 +243,7 @@ export default function AccountModal() {
         const q = await cloud.auth.signUp({ email: em, password: pw, options: { data: { full_name: nm, phone: ph }, emailRedirectTo: location.origin + location.pathname } })
         if (q.error) throw q.error
         if (q.data.user && q.data.user.identities && !q.data.user.identities.length) { msg('An account with this email already exists. Please sign in.'); return }
-        if (q.data.session) { await refreshUser(); afterSignIn() } else { setAcct((a) => ({ ...a, mode: 'signin', msg: 'Account created. Check your email to confirm it, then sign in.', ok: true })) }
+        if (q.data.session) { await refreshUser(); afterSignIn() } else { setNeedConfirm(true); setAcct((a) => ({ ...a, mode: 'signin', msg: 'Account created. Check your email to confirm it, then sign in.', ok: true })) }
       } else if (mode === 'forgot') {
         if (!em) { msg('Enter your email address.'); return }
         setBusy(true)
@@ -259,7 +262,10 @@ export default function AccountModal() {
           alert('Password updated. Your cart is ready so you can finish your order.')
         } else setAcct((a) => ({ ...a, mode: 'orders', msg: 'Password updated.', ok: true }))
       }
-    } catch (e) { msg(friendly(e)) } finally { setBusy(false) }
+    } catch (e) {
+      if (/not confirmed/i.test((e && e.message) || '')) setNeedConfirm(true)
+      msg(friendly(e))
+    } finally { setBusy(false) }
   }
   const signOut = async () => { await cloud.auth.signOut(); await refreshUser(); setMode('signin') }
   const onKey = (e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); go() } }
@@ -286,7 +292,7 @@ export default function AccountModal() {
             <div className="acctlinks">
               {L[3] && <button className="lnk" type="button" onClick={() => setMode(mode === 'signin' ? 'signup' : 'signin')}>{L[3]}</button>}
               {L[4] && <button className="lnk" type="button" onClick={() => setMode('forgot')}>{L[4]}</button>}
-              {mode === 'signin' && <button className="lnk" type="button" disabled={busy} onClick={resend}>Resend confirmation email</button>}
+              {mode === 'signin' && needConfirm && <button className="lnk" type="button" disabled={busy} onClick={resend}>Resend confirmation email</button>}
             </div>
           </div>
         <p className="warn" role="status" style={{ color: acct.ok ? 'var(--ok)' : '#c2410c' }}>{acct.msg}</p>
