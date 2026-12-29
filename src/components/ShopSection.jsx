@@ -27,7 +27,7 @@ function Tile({ p }) {
       </div>
       <div className="mt">
         <h3>{p.n}</h3>
-        <div className="mp">{mode === 'r' ? money(p.r) : 'From ' + money(low)}</div>
+        <div className="mp">{mode === 'r' ? <>{p.was > p.r && <><s className="small">{money(p.was)}</s> </>}{money(p.r)}{p.was > p.r && <span className="save"> {Math.round((1 - p.r / p.was) * 100)}% off</span>}</> : 'From ' + money(low)}</div>
         {mode === 'w' && <div className="small">MOQ {p.moq} pcs</div>}
         <StockLine p={p} />
       </div>

@@ -51,7 +51,7 @@ function ProductCard({ p }) {
           {p.t.map((x, i) => { const nx = p.t[i + 1]; return <tr key={i} className={ok && x === t ? 'hit' : ''}><td>{x[0]}{nx ? '–' + (nx[0] - 1) : '+'}</td><td>{money(x[1])}</td></tr> })}
         </tbody></table>
       ) : (
-        <div className="price">{money(p.r)} <span className="small">each</span></div>
+        <div className="price">{p.was > p.r && <><s className="small">{money(p.was)}</s> </>}{money(p.r)}{p.was > p.r && <span className="save"> {Math.round((1 - p.r / p.was) * 100)}% off</span>} <span className="small">each</span></div>
       )}
       <ColourSelect p={p} value={col} onChange={setCol} />
       <div className="q">
