@@ -30,7 +30,7 @@ function emptyForm(p, cats) {
   const t = tiersOf(p).map((x) => ({ q: String(x[0]), p: String(x[1]) }))
   return {
     n: p.n || '', cat: p.cat && cats.includes(p.cat) ? p.cat : p.cat ? '__new' : '', catnew: p.cat && !cats.includes(p.cat) ? p.cat : '',
-    d: p.desc || '', e: p.e || '🎁', r: p.r === '' || p.r == null ? '' : String(p.r), tiers: t.length ? t : [{ q: '', p: '' }],
+    d: p.desc || '', e: p.e || '🎁', r: p.r === '' || p.r == null ? '' : String(p.r), was: p.was ? String(p.was) : '', tiers: t.length ? t : [{ q: '', p: '' }],
     stock: p.stock == null ? '' : String(p.stock), adj: '', c: (p.cols || []).join(', '), show: !p.hide, save: !!p.save,
   }
 }
@@ -43,6 +43,8 @@ function collect(f) {
   if (f.cat === '__new' && !p.cat) err.cat = 'Type the new category name, or pick an existing one.'
   p.desc = f.d.trim()
   const rt = String(f.r).trim(), r = rt ? parseFloat(rt) : 0; p.r = r; if (rt && !(r > 0)) err.r = 'Enter a price above 0, or leave it blank for wholesale only.'
+  const wt = String(f.was || '').trim(); p.was = wt ? parseFloat(wt) : 0
+  if (wt && !(p.was > r && r > 0)) err.was = 'The old price must be higher than the retail price. Leave it blank for no sale.'
   const tiers = []; let bad = false
   f.tiers.forEach((row) => {
     const a = row.q.trim(), b = row.p.trim()
@@ -145,6 +147,7 @@ function ProductForm({ old, cats, onDone, unsaved, newOnSave }) {
         <label htmlFor="pf_e" style={{ marginTop: 10 }}>Icon (shown when there is no photo)</label><input type="text" id="pf_e" value={f.e} onChange={set('e')} style={{ maxWidth: 120 }} />
       </div>
       <div className="pfq"><label htmlFor="pf_r">Retail price ({CUR})</label><div className="help">The price for one item. Leave blank if wholesale only.</div><input type="number" id="pf_r" min="0" step="0.01" inputMode="decimal" value={f.r} onChange={set('r')} /><Err k="r" /></div>
+      <div className="pfq"><label htmlFor="pf_was">Old price ({CUR}), for sales</label><div className="help">Optional. Shown crossed out beside the retail price. Leave blank when there is no sale.</div><input type="number" id="pf_was" min="0" step="0.01" inputMode="decimal" value={f.was} onChange={(e) => setF((v) => ({ ...v, was: e.target.value }))} />{err.was && <p className="warn" role="alert">{err.was}</p>}</div>
       <div className="pfq"><div className="lab">Wholesale prices</div><div className="help">Leave blank if retail only. The first row is the minimum order quantity (MOQ). Example: from 24 pieces at 12.00 each, from 48 pieces at 10.50 each.</div>
         <div>{f.tiers.map((t, i) => (
           <div className="tierrow" key={i}>
