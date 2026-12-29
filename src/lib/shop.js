@@ -47,14 +47,14 @@ export function fromRow(r) {
     id: r.legacy_id || r.id, n: r.name, e: r.emoji || '🎁', img: r.image_url || '', r: Number(r.price || 0),
     moq: Number(r.wholesale_minimum || 1),
     t: Array.isArray(r.wholesale_tiers) ? r.wholesale_tiers : [[Number(r.wholesale_minimum || 1), Number(r.wholesale_price || r.price || 0)]],
-    cols: r.colours || [], cat: r.category || '', stock: r.stock, hide: !!r.hidden, desc: r.description || '',
+    cols: r.colours || [], cat: r.category || '', stock: r.stock, hide: !!r.hidden, was: Number(r.old_price || 0), desc: r.description || '',
     save: r.save_to_buy, saveNote: r.save_note || '', // undefined until database/save-to-buy-items.sql has been run
   }
 }
 export function toRow(p, img) {
   return {
     legacy_id: String(p.id), name: p.n, emoji: p.e || '🎁', description: p.desc || '', category: p.cat || '',
-    price: Number(p.r || 0), wholesale_minimum: Number(p.moq || (p.t && p.t[0] ? p.t[0][0] : 1)),
+    price: Number(p.r || 0), old_price: p.was > p.r && p.r > 0 ? Number(p.was) : null, wholesale_minimum: Number(p.moq || (p.t && p.t[0] ? p.t[0][0] : 1)),
     wholesale_price: p.t && p.t.length ? Number(p.t[0][1]) : null, wholesale_tiers: p.t || [],
     stock: p.stock == null ? null : Number(p.stock), colours: p.cols || [], image_url: img || null, hidden: !!p.hide,
     ...(p.save == null ? {} : { save_to_buy: !!p.save }),
