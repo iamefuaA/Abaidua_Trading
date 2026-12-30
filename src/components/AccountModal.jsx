@@ -122,7 +122,7 @@ function MyOrders({ user, settings, onMsg }) {
   if (state.loading) return <div>Loading your orders…</div>
   if (state.error) return <div>{state.error}</div>
   // Unpaid checkouts are not orders yet, so leave them out.
-  const real = state.data.filter((o) => o.payment_status !== 'pending' || state.pays.some((p) => p.order_id === o.id && p.status === 'success'))
+  const real = state.data.filter((o) => o.payment_status !== 'pending' || o.manual_order || state.pays.some((p) => p.order_id === o.id && p.status === 'success'))
   if (!real.length) return <div>No orders yet. Paid orders will appear here.</div>
   return real.map((o) => {
     const evs = state.evs.filter((x) => x.order_id === o.id)

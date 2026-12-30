@@ -48,7 +48,7 @@ export default function CartSection() {
         items: cart.map((c) => ({ id: String(c.id), quantity: Number(c.q), colour: c.col || '', mode: c.m === 'w' ? 'wholesale' : 'retail' })),
       })
     } catch (e) {
-      alert('Payment could not start: ' + (e.message || e) + '\n\nYou can still order by WhatsApp or email.')
+      alert('Payment could not start: ' + (e.message || e) + '\n\nPlease try again, or contact us.')
       setBusy(false)
     }
   })
@@ -68,7 +68,7 @@ export default function CartSection() {
     const d = deliveryOk(); if (!d) return
     text.push(...d.l)
     try {
-      const id = await recordCustomerOrder({ customer_name: nm.trim(), customer_phone: phone.trim(), customer_email: email.trim() || null, delivery_method: dlv.d.m, delivery_address: address(), items, total, payment_status: 'pending', order_status: 'new' })
+      const id = await recordCustomerOrder({ customer_name: nm.trim(), customer_phone: phone.trim(), customer_email: email.trim() || null, delivery_method: dlv.d.m, delivery_address: address(), items, total, payment_status: 'pending', order_status: 'new', manual_order: true })
       text.push('Order reference: ' + id)
       sendExternal(how, 'New order ' + id, text.join('\n'), PHONE, EMAIL)
     } catch (e) {
@@ -112,11 +112,13 @@ export default function CartSection() {
         <DeliveryFields dlv={dlv} settings={settings} />
         <button className="btn" disabled={blocked || busy} onClick={payNow}>{busy ? 'Preparing payment…' : cart.length ? 'Pay ' + money(total) + ' online' : 'Pay online'}</button>
         {policies.length > 0 && <p className="small">By ordering you agree to our <a href="policies.html">policies</a>.</p>}
-        <details>
-          <summary className="small" style={{ cursor: 'pointer', margin: '8px 0' }}>Prefer to order by WhatsApp or email instead?</summary>
-          <button className="btn alt" disabled={blocked} onClick={() => send('wa')}>Send order on WhatsApp</button>
-          <button className="btn alt" disabled={blocked} onClick={() => send('em')}>Send order by email</button>
-        </details>
+        {settings.manualOrders && (
+          <details>
+            <summary className="small" style={{ cursor: 'pointer', margin: '8px 0' }}>Prefer to order by WhatsApp or email instead?</summary>
+            <button className="btn alt" disabled={blocked} onClick={() => send('wa')}>Send order on WhatsApp</button>
+            <button className="btn alt" disabled={blocked} onClick={() => send('em')}>Send order by email</button>
+          </details>
+        )}
         <p className="small">We’ll confirm availability, delivery and payment with you after we receive your order.</p>
         </div>
       </div>
