@@ -495,3 +495,8 @@ body.cart-open{overflow:hidden}
 .saverow{flex-wrap:wrap}
 .savenote{display:flex;gap:8px;flex:1 0 100%}
 .savenote input{flex:1;min-width:0}
+
+/* soft spotlight behind the turning photos */
+.h3-stage::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 45% 55% at 70% 48%,rgba(255,255,255,.55),transparent 70%)}
+.h3.lite .h3-stage::after{background:radial-gradient(ellipse 80% 35% at 50% 25%,rgba(255,255,255,.5),transparent 70%)}
+@media(prefers-color-scheme:dark){.h3-stage::after{opacity:.15}}
