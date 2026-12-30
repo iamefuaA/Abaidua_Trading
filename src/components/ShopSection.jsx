@@ -3,7 +3,7 @@ import { useShop } from '../ShopContext'
 import { catName, money, stockLeft, visible } from '../lib/shop'
 import PlanSection from './PlanSection'
 
-const PAGE = 12
+const PAGE = window.matchMedia('(min-width: 900px)').matches ? 30 : 12 // more items on laptops
 
 export function StockLine({ p }) {
   const n = p.stock
