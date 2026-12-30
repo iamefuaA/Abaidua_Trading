@@ -19,7 +19,7 @@ export function applyFilters(q, { search = '', status = 'all', pay = 'all', when
 
   if (pay === 'pending') q = q.or('payment_status.eq.pending,payment_status.is.null')
   else if (pay !== 'all') q = q.eq('payment_status', pay)
-  else q = q.neq('payment_status', 'pending') // unpaid orders only show under the unpaid filter
+  else q = q.or('payment_status.neq.pending,manual_order.is.true') // unpaid orders only show under the unpaid filter
 
   if (when !== 'any') q = q.gte('created_at', startOf(when))
 
