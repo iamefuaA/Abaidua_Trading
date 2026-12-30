@@ -54,8 +54,8 @@ function PlainHero({ photos }) {
 function Hero3D({ items, wide, onFail }) {
   const n = items.length
   const still = useMedia('(prefers-reduced-motion:reduce)')
-  // Laptops: scrolling turns the ring. Phones, tablets and reduced motion: swipe or use the arrows.
-  const pinned = wide && !still
+  // The page always scrolls normally. The ring turns slowly by itself; people can also swipe or use the arrows.
+  const pinned = false
   const root = useRef(null), canvas = useRef(null), scene = useRef(null)
   const at = useRef(0) // swipe position; can run past the ends because the ring is a circle
   const [cur, setCur] = useState(pinned ? -1 : 0) // photo in front; -1 is the opening view
@@ -111,6 +111,12 @@ function Hero3D({ items, wide, onFail }) {
     }
   }
 
+  useEffect(() => {
+    if (still || !up || !n) return
+    const t = setInterval(() => { if (!drag.current && !document.hidden) turn(Math.round(at.current) + 1) }, 5000)
+    return () => clearInterval(t)
+  }, [still, up, n]) // eslint-disable-line react-hooks/exhaustive-deps
+
   /* swipe, click and pointer tilt */
   const drag = useRef(null)
   const spot = (e) => { const r = canvas.current.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, r] }
@@ -160,11 +166,6 @@ function Hero3D({ items, wide, onFail }) {
             </div>
           )}
           <div className="hero-cta"><StartButton /></div>
-          {wide && up && (
-            <div className="h3-thumbs">
-              {items.map((x, i) => <button key={x.id} type="button" className={i === cur ? 'on' : ''} aria-label={'Show picture ' + (i + 1)} aria-current={i === cur} onClick={() => show(i)}><img src={x.img} alt="" /></button>)}
-            </div>
-          )}
         </div>
       </div>
     </div>
