@@ -3,7 +3,7 @@
 import {
   BackSide, BufferAttribute, BufferGeometry, CanvasTexture, Color, DirectionalLight, DoubleSide, ExtrudeGeometry,
   FrontSide, Group, ImageLoader, MathUtils, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial,
-  PerspectiveCamera, PMREMGenerator, Raycaster, RepeatWrapping, Scene, Shape, ShapeGeometry, SphereGeometry,
+  PerspectiveCamera, PlaneGeometry, PMREMGenerator, Raycaster, RepeatWrapping, Scene, Shape, ShapeGeometry, SphereGeometry,
   SRGBColorSpace, Texture, Vector2, WebGLRenderer,
 } from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
@@ -53,20 +53,34 @@ function bowGeometry() {
   return mergeGeometries([loop(1), loop(-1), tail(1), tail(-1), knot.index ? knot : knot.toNonIndexed()])
 }
 
-/** Ribbon print: the shop name, repeated, with a stitched edge. */
-function ribbonTexture() {
+/** Ribbon print: one word of the shop name in each gap between cards, with gold edges. */
+function ribbonTexture(n) {
+  const words = ['Abaidua', 'Trading', 'Enterprise'], seg = 512
   const c = document.createElement('canvas')
-  c.width = 1024; c.height = 96
+  c.width = seg * n; c.height = 96
   const g = c.getContext('2d')
-  g.fillStyle = PINK; g.fillRect(0, 0, 1024, 96)
-  g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(0, 7, 1024, 3); g.fillRect(0, 86, 1024, 3)
+  g.fillStyle = PINK; g.fillRect(0, 0, c.width, 96)
+  g.fillStyle = '#f3d28b'; g.fillRect(0, 6, c.width, 4); g.fillRect(0, 86, c.width, 4)
   g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'
-  g.font = '600 42px "Segoe UI",system-ui,sans-serif'
-  g.fillText('Abaidua Trading Enterprise', 460, 50)
-  g.beginPath(); g.arc(970, 48, 7, 0, TAU); g.fill()
+  g.font = '700 52px "Segoe UI",system-ui,sans-serif'
+  for (let i = 0; i < n; i++) {
+    g.save(); g.translate(seg * (i + 0.5), 49); g.scale(0.85, 1)
+    g.fillText(words[i % 3], 0, 0)
+    g.restore()
+  }
   const t = new CanvasTexture(c)
-  t.colorSpace = SRGBColorSpace; t.wrapS = RepeatWrapping; t.repeat.x = 5; t.anisotropy = 8
+  t.colorSpace = SRGBColorSpace; t.anisotropy = 8
   return t
+}
+
+/** A soft drop shadow that sits behind each card. */
+function shadowTexture() {
+  const c = document.createElement('canvas')
+  c.width = c.height = 128
+  const g = c.getContext('2d')
+  g.shadowColor = 'rgba(90,20,55,.42)'; g.shadowBlur = 18; g.shadowOffsetX = 200
+  g.fillStyle = '#000'; g.fillRect(-200 + 22, 22, 84, 84)
+  return new CanvasTexture(c)
 }
 
 /** The colour that stands out most in a photo, used to tint the page behind it. */
@@ -122,6 +136,8 @@ export async function createScene(canvas, items, { lite, still, roomy, onLost })
   const satin = new MeshPhysicalMaterial({ color: PINK, roughness: 0.42, sheen: 0.6, sheenColor: new Color('#ffd3e8'), sheenRoughness: 0.4, side: DoubleSide })
   const edge = new MeshStandardMaterial({ color: '#ffffff', roughness: 0.35 })
   const disposables = [bowGeo, satin, edge, env]
+  const shade = new MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false, toneMapped: false })
+  disposables.push(shade, shade.map)
   const cards = loaded.map((it) => {
     const ar = MathUtils.clamp(it.img.naturalWidth / it.img.naturalHeight, 0.5, 1.8)
     const w = 2.15 * Math.sqrt(ar), h = 2.15 / Math.sqrt(ar)
@@ -136,7 +152,11 @@ export async function createScene(canvas, items, { lite, still, roomy, onLost })
     front.position.z = 0.09
     const bow = new Mesh(bowGeo, satin)
     bow.position.set(0, h / 2 + 0.07, 0.1)
-    g.add(new Mesh(body, edge), front, bow)
+    const under = new PlaneGeometry(w * 1.45, h * 1.4)
+    const shadow = new Mesh(under, shade)
+    shadow.position.set(0.05, -0.12, -0.08)
+    disposables.push(under)
+    g.add(shadow, new Mesh(body, edge), front, bow)
     world.add(g)
     disposables.push(tex, photo, face, body)
     return { g, photo, w, h }
@@ -144,7 +164,7 @@ export async function createScene(canvas, items, { lite, still, roomy, onLost })
 
   /* ribbon: reshaped each frame so it keeps weaving in front of and behind the cards */
   const ribGeo = band(SEG, (t) => [t, 0, 0], () => [0, 1, 0], () => 1)
-  const print = ribbonTexture()
+  const print = ribbonTexture(n)
   const ribFront = new MeshPhysicalMaterial({ map: print, roughness: 0.42, sheen: 0.5, sheenColor: new Color('#ffd3e8'), side: FrontSide })
   const ribBack = new MeshPhysicalMaterial({ color: '#b93d80', roughness: 0.5, side: BackSide })
   const ribA = new Mesh(ribGeo, ribFront), ribB = new Mesh(ribGeo, ribBack)
@@ -158,7 +178,7 @@ export async function createScene(canvas, items, { lite, still, roomy, onLost })
     for (let i = 0; i <= SEG; i++) {
       const phi = (i / SEG) * TAU, th = phi - pos * step
       const r = RING - 0.34 * Math.cos(n * phi)
-      const twist = 0.55 * Math.sin(n * phi + 0.6) + 0.12 * Math.sin(phi * 2 + time)
+      const twist = 0.5 * Math.sin(n * phi) + 0.12 * Math.sin(phi * 2 + time)
       const y = lift(th) - 0.62 + 0.3 * Math.sin(phi * 3) + 0.05 * Math.sin(phi * 2 + time)
       const s = Math.sin(th), c = Math.cos(th), hw = 0.25
       const dy = Math.cos(twist) * hw, dr = Math.sin(twist) * hw
