@@ -64,7 +64,7 @@ export function settingsFromRow(x) {
   return {
     tempClosed: !!x.temporarily_closed,
     closureMessage: x.closure_message || 'Online ordering is temporarily unavailable.',
-    payUrl: x.payment_url || '', delivNote: x.delivery_note || '', pickup: x.pickup_note || '',
+    payUrl: x.payment_url || '', delivNote: x.delivery_note || '', pickup: x.pickup_note || '', manualOrders: !!x.manual_orders,
     momo: { n: x.momo_name || '', a: x.momo_account || '' },
     save: {
       dep: Number(x.save_min_deposit_percent != null ? x.save_min_deposit_percent : 30),
