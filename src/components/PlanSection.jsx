@@ -42,6 +42,8 @@ export default function PlanSection() {
   const ls = fixed.map((r) => ({ p: r.p, q: Math.max(0, parseInt(r.q, 10) || 0), col: r.col })).filter((l) => l.p && l.q > 0)
   const tp = ls.reduce((a, l) => a + Math.round(Number(l.p.r) * 100) * l.q, 0)
   const minp = Math.min(tp, Math.ceil((tp * R.dep) / 100))
+  // The typed deposit belongs to one set of items, so clear it when the total changes.
+  useEffect(() => { setDep(''); setWarn('') }, [tp])
   const earliest = earliestDelivery(R.days)
   const depC = Math.round(parseFloat(dep) * 100)
   const days = R.days + ' working day' + (R.days === 1 ? '' : 's')
@@ -77,7 +79,7 @@ export default function PlanSection() {
     try {
       await startPaystack({ purpose: 'save', customer_name: n.trim(), customer_phone: ph.trim(), customer_email: em.trim(), delivery_method: D.m, delivery_address: address, delivery_date: date, pay_amount: depC / 100, items: ls.map((l) => ({ id: String(l.p.id), quantity: l.q, colour: l.col })) })
     } catch (e) {
-      alert('Payment could not start: ' + (e.message || e) + '\n\nYou can still order by WhatsApp or email.')
+      alert('Payment could not start: ' + (e.message || e) + '\n\nPlease try again, or contact us.')
       setBusy(false)
     }
   }
@@ -121,6 +123,7 @@ export default function PlanSection() {
         <div className="col">
         <label className="small">Your initial deposit (GH₵)</label>
         <input className="nm" type="number" min="0" step="0.01" inputMode="decimal" placeholder="Enter at least the minimum" value={dep} onChange={(e) => setDep(e.target.value)} />
+        {tp > 0 && <p><button className="lnk" type="button" onClick={() => setDep((minp / 100).toFixed(2))}>Use minimum</button> · <button className="lnk" type="button" onClick={() => setDep((tp / 100).toFixed(2))}>Pay in full</button></p>}
         <p className="small">{depC > 0 && tp > 0 && depC <= tp ? 'After this deposit you will still owe ' + money((tp - depC) / 100) + '.' : ''}</p>
         <label className="small">Your name</label><input className="nm" autoComplete="name" value={n} onChange={(e) => setN(e.target.value)} />
         <label className="small">Phone / WhatsApp number</label><input className="nm" type="tel" autoComplete="tel" value={ph} onChange={(e) => setPh(e.target.value)} />
