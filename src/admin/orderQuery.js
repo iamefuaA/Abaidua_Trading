@@ -10,6 +10,21 @@ export function startOf(when) {
   return d.toISOString()
 }
 
+// Unpaid Save-to-buy plans that have received at least one payment.
+let activePlans = []
+export async function loadActivePlans() {
+  const [o, p] = await Promise.all([
+    cloud.from('orders').select('id').not('payment_deadline', 'is', null).eq('payment_status', 'pending').limit(1000),
+    cloud.from('payments').select('order_id').eq('status', 'success').order('order_id').limit(1000),
+  ])
+  const paid = new Set((p.data || []).map((x) => x.order_id))
+  activePlans = (o.data || []).map((x) => x.id).filter((id) => paid.has(id)).slice(0, 200)
+  return activePlans
+}
+
+/** A checkout nobody paid for is not an order. */
+export const isRealOrder = (o) => o.payment_status !== 'pending' || o.manual_order || activePlans.includes(o.id)
+
 /** Adds the admin's filters to an orders query. Used by both the list and the overview counts, so they always agree. */
 export function applyFilters(q, { search = '', status = 'all', pay = 'all', when = 'any' }) {
   if (status === 'todo') q = q.or('order_status.in.(new,processing),order_status.is.null')
@@ -17,9 +32,10 @@ export function applyFilters(q, { search = '', status = 'all', pay = 'all', when
   else if (status === 'new') q = q.or('order_status.eq.new,order_status.is.null')
   else if (status !== 'all') q = q.eq('order_status', status)
 
-  if (pay === 'pending') q = q.or('payment_status.eq.pending,payment_status.is.null')
+  const unpaid = ['manual_order.is.true', ...(activePlans.length ? [`id.in.(${activePlans.join(',')})`] : [])]
+  if (pay === 'pending') q = q.or(unpaid.join(',')).or('payment_status.eq.pending,payment_status.is.null')
   else if (pay !== 'all') q = q.eq('payment_status', pay)
-  else q = q.or('payment_status.neq.pending,manual_order.is.true') // unpaid orders only show under the unpaid filter
+  else q = q.or(['payment_status.neq.pending', ...unpaid].join(','))
 
   if (when !== 'any') q = q.gte('created_at', startOf(when))
 
@@ -36,6 +52,7 @@ export function applyFilters(q, { search = '', status = 'all', pay = 'all', when
 }
 
 export async function countOrders(filters) {
+  await loadActivePlans()
   const r = await applyFilters(cloud.from('orders').select('id', { count: 'exact', head: true }), filters)
   if (r.error) throw r.error
   return r.count || 0

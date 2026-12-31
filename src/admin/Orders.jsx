@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { cloud } from '../lib/supabase'
 import { money } from '../lib/shop'
 import { statusLabel } from '../lib/plankit'
-import { NO_FILTERS, applyFilters } from './orderQuery'
+import { NO_FILTERS, applyFilters, loadActivePlans } from './orderQuery'
 
 const PAGE = 50
 const OPTS = [['new', 'New'], ['processing', 'Being prepared'], ['ready', 'Ready for delivery / pickup'], ['delivered', 'Delivered / collected'], ['completed', 'Completed (old status)'], ['cancelled', 'Cancelled'], ['save_to_buy', 'Save-to-buy (waiting)']]
@@ -75,6 +75,7 @@ export default function Orders({ initial, onPrint }) {
   const load = useCallback(async (size = PAGE) => {
     const mine = ++latest.current
     setBusy(true)
+    await loadActivePlans()
     const q = applyFilters(cloud.from('orders').select('*', { count: 'exact' }), f)
     const r = await q.order('created_at', { ascending: false }).order('id').range(0, size - 1)
     if (mine !== latest.current) return // a newer search has started

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { cloud } from '../lib/supabase'
 import { money } from '../lib/shop'
 import { orderNo, usePrint } from './print'
+import { isRealOrder, loadActivePlans } from './orderQuery'
 
 const LABEL = { todo: 'Orders to prepare', today: "Today's orders", unpaid: 'Unpaid orders', paid: 'Paid orders', all: 'All orders' }
 const OS = { new: 'New', processing: 'Processing', ready: 'Ready for delivery', delivered: 'Delivered', completed: 'Completed', cancelled: 'Cancelled', save_to_buy: 'Save-to-buy' }
@@ -42,10 +43,11 @@ export function usePrintOrders() {
   const print = usePrint()
   return async (id, f = 'todo') => {
     const one = typeof id === 'string' && id.length > 0
+    if (!one) await loadActivePlans()
     const q = cloud.from('orders').select('*')
     const r = one ? await q.eq('id', id) : await q.order('created_at', { ascending: false }).limit(500)
     if (r.error) return 'Could not load orders: ' + r.error.message
-    const list = (r.data || []).filter((o) => one || keep(o, f))
+    const list = (r.data || []).filter((o) => one || (isRealOrder(o) && keep(o, f)))
     if (!list.length) return one ? 'Order not found.' : 'No orders match “' + LABEL[f] + '”.'
     print(<Sheet list={list} one={one} title={one ? 'Order ' + orderNo(list[0]) : LABEL[f]} />)
     return ''

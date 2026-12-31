@@ -3,7 +3,7 @@ import { useShop } from '../ShopContext'
 import { cloud } from '../lib/supabase'
 import { money } from '../lib/shop'
 import { statusLabel } from '../lib/plankit'
-import { countOrders, fetchAll, startOf } from './orderQuery'
+import { applyFilters, countOrders, fetchAll, loadActivePlans, startOf } from './orderQuery'
 
 const LOW = 5
 const CARDS = [
@@ -35,7 +35,8 @@ export default function Overview({ openOrders, editProduct }) {
   const load = useCallback(async () => {
     setBusy(true); setErr('')
     const recent = async () => {
-      const r = await cloud.from('orders').select('*').or('payment_status.neq.pending,manual_order.is.true').order('created_at', { ascending: false }).limit(5)
+      await loadActivePlans()
+      const r = await applyFilters(cloud.from('orders').select('*'), {}).order('created_at', { ascending: false }).limit(5)
       if (r.error) throw r.error
       return r.data
     }
